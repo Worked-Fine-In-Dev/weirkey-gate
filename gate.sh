@@ -16,7 +16,7 @@ trim() {
   printf '%s' "${s%"${s##*[![:space:]]}"}"
 }
 
-args=(gate "$INPUT_REQUEST" --timeout "$INPUT_TIMEOUT" --json)
+args=(gate --timeout "$INPUT_TIMEOUT" --json)
 if [[ -n "$INPUT_JUSTIFICATION" ]]; then args+=(--justification "$INPUT_JUSTIFICATION"); fi
 if [[ -n "$INPUT_SYSTEM" ]]; then args+=(--system "$INPUT_SYSTEM"); fi
 if [[ -n "$INPUT_ACTION" ]]; then
@@ -31,6 +31,8 @@ if [[ -n "$INPUT_ACTION" ]]; then
   done <<<"$INPUT_PARAMS"
 fi
 if [[ "$INPUT_EXECUTE" == "true" ]]; then args+=(--execute); fi
+# `--` so request text starting with a dash (e.g. "--help") is never read as an option.
+args+=(-- "$INPUT_REQUEST")
 
 out="$RUNNER_TEMP/weirkey-gate-$$.json"
 # Cancelling a job signals this script, not its children, so pass the signal on: `weirkey gate`
