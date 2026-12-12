@@ -1,2 +1,61 @@
-# weirkey-gate
-GitHub Action: ask Weirkey for policy and human approval before a deploy step runs
+# Weirkey gate
+
+Make a GitHub workflow ask [Weirkey](https://github.com/Worked-Fine-In-Dev/weirkey) before it
+changes anything. The step submits a request, waits for policy or a human to decide, and passes
+only if the request is approved. A denial fails the step. If nobody decides within `timeout`
+seconds, or the job is cancelled, the request is cancelled too, so a late approval can't grant
+access to a pipeline that has stopped.
+
+```yaml
+- uses: Worked-Fine-In-Dev/weirkey-gate@v1   # pin a commit SHA in production
+  with:
+    api-url: https://weirkey.example.com
+    token: ${{ secrets.WEIRKEY_TOKEN }}
+    request: Deploy web ${{ github.sha }} to production
+    system: ${{ vars.WEIRKEY_PROD_SYSTEM }}
+    action: kubernetes.rollout_restart
+    resources: |
+      deployment/web
+    timeout: "1800"          # default 3600
+    # execute: "true"        # have Weirkey make the change; pass once it has
+```
+
+Leave out `system`, `action` and `resources` to let Weirkey propose the scope from `request`.
+
+## Inputs
+
+| Input | Required | Default | Description |
+|---|---|---|---|
+| `api-url` | yes | | Weirkey API URL |
+| `token` | yes | | Weirkey API token for this pipeline, from a secret |
+| `request` | yes | | What the pipeline is about to do, in plain language |
+| `system` | with `action` | | Target system id |
+| `action` | no | | Scoped action, e.g. `kubernetes.rollout_restart` |
+| `resources` | with `action` | | Resources the action touches, one per line |
+| `params` | no | | Scope parameters as `key=value`, one per line |
+| `duration` | no | `3600` | Seconds the approval stays valid |
+| `justification` | no | link to the run | Why |
+| `timeout` | no | `3600` | Seconds to wait before cancelling the request and failing |
+| `execute` | no | `false` | `true`: Weirkey makes the approved change; pass once done |
+| `weirkey-version` | no | pinned | `weirkey` CLI version from PyPI that runs the gate |
+
+Outputs are `request-id` and `status` (`approved`, `denied`, `cancelled`, `completed`, ...), and
+the decision goes in the job summary. Logs show the request id, status, scope and policy
+reasons, never approver comments.
+
+## Security
+
+- The token is masked, and inputs reach the script as environment variables, never interpolated
+  into shell code.
+- Use a token for a dedicated pipeline actor. Weirkey never lets a requester approve its own
+  request, so the pipeline can't approve itself.
+- The CLI comes from PyPI at an exact version, with
+  [PyPI attestations](https://pypi.org/project/weirkey/#files).
+
+Any other CI system can run the same check with the CLI (`pip install weirkey`):
+`weirkey gate "deploy web" --system $SYS --action ... --resource ... --timeout 1800`, which
+exits 0 only when the request is approved.
+
+## License
+
+Apache-2.0. Weirkey is a trademark of Worked Fine In Dev LLC.
