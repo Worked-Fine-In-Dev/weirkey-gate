@@ -30,7 +30,8 @@ jobs:
           persist-credentials: false
       - name: Weirkey version the action runs
         id: version
-        run: echo "version=$(grep -A3 '^  weirkey-version:' action.yml | sed -n 's/.*default: "\(.*\)"/\1/p')" >>"$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(grep -A3 '^  weirkey-version:' action.yml | sed -n 's/.*default: "\(.*\)"/\1/p')" >>"$GITHUB_OUTPUT"
       # The server and starter policies at the same release, to test the action against.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
