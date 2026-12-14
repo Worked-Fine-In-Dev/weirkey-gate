@@ -42,6 +42,12 @@ Outputs are `request-id` and `status` (`approved`, `denied`, `cancelled`, `compl
 the decision goes in the job summary. Logs show the request id, status, scope and policy
 reasons, never approver comments.
 
+## Data
+
+The action sends its inputs and the token only to the Weirkey server at `api-url`, which you
+run. Apart from downloading the pinned packages from PyPI, it contacts nothing else: no data goes
+to Worked Fine In Dev, and there is no telemetry.
+
 ## Security
 
 - The token is masked, and inputs reach the script as environment variables, never interpolated
@@ -52,6 +58,7 @@ reasons, never approver comments.
   hashes in `requirements.txt`, wheels only, so nothing is resolved or built next to the token.
   Each action release pins one CLI release, which has
   [PyPI attestations](https://pypi.org/project/weirkey/#files).
+- Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 Any other CI system can run the same check with the CLI (`pip install weirkey`):
 `weirkey gate "deploy web" --system $SYS --action ... --resource ... --timeout 1800`, which
