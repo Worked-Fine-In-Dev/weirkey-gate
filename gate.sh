@@ -31,7 +31,8 @@ args+=(-- "$INPUT_REQUEST")
 # This script holds the Weirkey token, so nothing is resolved or built here: the CLI and its
 # dependencies come from requirements.txt (exact versions and hashes, wheels only), from PyPI
 # whatever uv config or index the job's checkout or environment sets.
-unset UV_INDEX UV_INDEX_URL UV_DEFAULT_INDEX UV_EXTRA_INDEX_URL UV_FIND_LINKS
+unset UV_CONFIG_FILE UV_NO_INDEX UV_OFFLINE UV_INDEX UV_INDEX_URL UV_DEFAULT_INDEX \
+  UV_EXTRA_INDEX_URL UV_FIND_LINKS
 venv="$RUNNER_TEMP/weirkey-gate-venv-$$"
 uv venv --quiet --no-config --python '>=3.12' "$venv"
 uv pip install --quiet --no-config --default-index https://pypi.org/simple \
