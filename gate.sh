@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
-# Runs `weirkey gate` from the pinned `weirkey` release on PyPI. Inputs arrive as environment
-# variables, never interpolated into the script.
+# Runs `weirkey gate` from the `weirkey` release pinned in requirements.txt. Inputs arrive as
+# environment variables, never interpolated into the script.
 set -euo pipefail
 
 echo "::add-mask::$WEIRKEY_TOKEN"
-
-if [[ ! "$INPUT_WEIRKEY_VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
-  echo "::error::weirkey-version must be a release number like 0.1.1"
-  exit 2
-fi
 
 trim() {
   local s="$1"
@@ -33,11 +28,19 @@ if [[ "$INPUT_EXECUTE" == "true" ]]; then args+=(--execute); fi
 # `--` so request text starting with a dash (e.g. "--help") is never read as an option.
 args+=(-- "$INPUT_REQUEST")
 
+# This script holds the Weirkey token, so nothing is resolved or built here: the CLI and its
+# dependencies come from requirements.txt (exact versions and hashes, wheels only).
+venv="$RUNNER_TEMP/weirkey-gate-venv-$$"
+uv venv --quiet --python '>=3.12' "$venv"
+uv pip install --quiet --python "$venv" --require-hashes --no-deps --no-build \
+  -r "$GITHUB_ACTION_PATH/requirements.txt"
+py="$venv/bin/python"
+[[ -x "$py" ]] || py="$venv/Scripts/python.exe"
+
 out="$RUNNER_TEMP/weirkey-gate-$$.json"
 # Cancelling a job signals this script, not its children, so pass the signal on: `weirkey gate`
 # then cancels the request. Keep waiting until it has exited.
-uvx --isolated --python '>=3.12' --from "weirkey==$INPUT_WEIRKEY_VERSION" \
-  weirkey "${args[@]}" >"$out" &
+"$py" -P -m weirkey "${args[@]}" >"$out" &
 pid=$!
 trap 'kill -TERM "$pid" 2>/dev/null || true' INT TERM
 code=0

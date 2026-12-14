@@ -37,7 +37,6 @@ Leave out `system`, `action` and `resources` to let Weirkey propose the scope fr
 | `justification` | no | link to the run | Why |
 | `timeout` | no | `3600` | Seconds to wait before cancelling the request and failing |
 | `execute` | no | `false` | `true`: Weirkey makes the approved change; pass once done |
-| `weirkey-version` | no | pinned | `weirkey` CLI version from PyPI that runs the gate |
 
 Outputs are `request-id` and `status` (`approved`, `denied`, `cancelled`, `completed`, ...), and
 the decision goes in the job summary. Logs show the request id, status, scope and policy
@@ -49,7 +48,9 @@ reasons, never approver comments.
   into shell code.
 - Use a token for a dedicated pipeline actor. Weirkey never lets a requester approve its own
   request, so the pipeline can't approve itself.
-- The CLI comes from PyPI at an exact version, with
+- The `weirkey` CLI and all its dependencies are installed from PyPI at the exact versions and
+  hashes in `requirements.txt`, wheels only, so nothing is resolved or built next to the token.
+  Each action release pins one CLI release, which has
   [PyPI attestations](https://pypi.org/project/weirkey/#files).
 
 Any other CI system can run the same check with the CLI (`pip install weirkey`):

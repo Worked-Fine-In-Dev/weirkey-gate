@@ -43,10 +43,6 @@ inputs:
     description: Set to `true` to have Weirkey make the approved change and pass only once it is done.
     required: false
     default: "false"
-  weirkey-version:
-    description: Version of the `weirkey` CLI from PyPI that runs the gate.
-    required: false
-    default: "0.1.1"
 
 outputs:
   request-id:
@@ -76,7 +72,6 @@ runs:
         INPUT_JUSTIFICATION: ${{ inputs.justification }}
         INPUT_TIMEOUT: ${{ inputs.timeout }}
         INPUT_EXECUTE: ${{ inputs.execute }}
-        INPUT_WEIRKEY_VERSION: ${{ inputs.weirkey-version }}
       # exec: on cancellation the runner signals this shell, so gate.sh must be that process to
       # trap the signal and cancel the request.
       run: 'exec "$GITHUB_ACTION_PATH/gate.sh"'
