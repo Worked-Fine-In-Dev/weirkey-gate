@@ -1,2 +1,2 @@
-# Every path needs the owner's review once main requires code owner reviews.
+# Every path, including .github/ (the CI workflow): main requires a code owner's approval.
 * @workedfineindev
