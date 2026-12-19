@@ -64,6 +64,11 @@ Any other CI system can run the same check with the CLI (`pip install weirkey`):
 `weirkey gate "deploy web" --system $SYS --action ... --resource ... --timeout 1800`, which
 exits 0 only when the request is approved.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions need the same Contributor License
+Agreement as Weirkey; the CLA Assistant bot asks for it on your first pull request.
+
 ## License
 
 Apache-2.0. Weirkey is a trademark of Worked Fine In Dev LLC.
