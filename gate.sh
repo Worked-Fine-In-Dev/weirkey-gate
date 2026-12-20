@@ -11,6 +11,13 @@ trim() {
   printf '%s' "${s%"${s##*[![:space:]]}"}"
 }
 
+# Without `execute` the workflow makes the change itself, so the approval must name that change:
+# a scope proposed from `request` could be a different one that policy allows.
+if [[ "$INPUT_EXECUTE" != "true" && ( -z "$INPUT_SYSTEM" || -z "$INPUT_ACTION" || -z "${INPUT_RESOURCES//[[:space:]]/}" ) ]]; then
+  echo "::error::without execute: true, the gate needs system, action and resources"
+  exit 1
+fi
+
 args=(gate --timeout "$INPUT_TIMEOUT" --json)
 if [[ -n "$INPUT_JUSTIFICATION" ]]; then args+=(--justification "$INPUT_JUSTIFICATION"); fi
 if [[ -n "$INPUT_SYSTEM" ]]; then args+=(--system "$INPUT_SYSTEM"); fi

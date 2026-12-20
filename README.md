@@ -20,7 +20,11 @@ access to a pipeline that has stopped.
     # execute: "true"        # have Weirkey make the change; pass once it has
 ```
 
-Leave out `system`, `action` and `resources` to let Weirkey propose the scope from `request`.
+Give `system`, `action` and `resources` for the change the workflow makes, so the approval names
+that change. With `execute: "true"`, Weirkey makes the change itself, so you may leave them out
+and let Weirkey propose the scope from `request`. Without `execute`, a scope proposed from text
+could be a different change that policy allows, for example a read in staging, so the step
+refuses to run without them.
 
 ## Inputs
 
@@ -29,9 +33,9 @@ Leave out `system`, `action` and `resources` to let Weirkey propose the scope fr
 | `api-url` | yes | | Weirkey API URL |
 | `token` | yes | | Weirkey API token for this pipeline, from a secret |
 | `request` | yes | | What the pipeline is about to do, in plain language |
-| `system` | with `action` | | Target system id |
-| `action` | no | | Scoped action, e.g. `kubernetes.rollout_restart` |
-| `resources` | with `action` | | Resources the action touches, one per line |
+| `system` | unless `execute` | | Target system id |
+| `action` | unless `execute` | | Scoped action, e.g. `kubernetes.rollout_restart` |
+| `resources` | unless `execute` | | Resources the action touches, one per line |
 | `params` | no | | Scope parameters as `key=value`, one per line |
 | `duration` | no | `3600` | Seconds the approval stays valid |
 | `justification` | no | link to the run | Why |
@@ -62,7 +66,7 @@ to Worked Fine In Dev, and there is no telemetry.
 
 Any other CI system can run the same check with the CLI (`pip install weirkey`):
 `weirkey gate "deploy web" --system $SYS --action ... --resource ... --timeout 1800`, which
-exits 0 only when the request is approved.
+exits 0 only when the request is approved for that scope.
 
 ## Contributing
 
