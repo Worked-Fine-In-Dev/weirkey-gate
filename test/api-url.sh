@@ -29,7 +29,8 @@ for url in \
   ftp://weirkey.invalid \
   weirkey.invalid \
   "" \
-  " https://weirkey.invalid"; do
+  " https://weirkey.invalid" \
+  $'http://127.0.0.1:8000\n'; do
   run "$url"
   if [[ -e "$tmp/uv-called" ]] || ! grep -q '^::error::api-url must be' "$tmp/out"; then
     echo "not refused before install: '$url'"
