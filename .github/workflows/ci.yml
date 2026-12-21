@@ -15,7 +15,34 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck gate.sh
+      - run: shellcheck gate.sh test/api-url.sh
+      - run: test/api-url.sh
+
+  plain-http-refused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Plain http to another host
+        id: plain
+        continue-on-error: true
+        uses: ./
+        with:
+          api-url: http://weirkey.invalid
+          token: not-a-real-token
+          request: Restart the web pods in staging
+          system: staging
+          action: kubernetes.rollout_restart
+          resources: deployment/web
+      # gate.sh creates its venv before it installs the CLI, so no venv means it stopped first.
+      - name: Refused before installing or contacting anything
+        env:
+          OUTCOME: ${{ steps.plain.outcome }}/${{ steps.plain.outputs.status }}
+        run: |
+          echo "plain=$OUTCOME"
+          [[ $OUTCOME == failure/ ]]
+          ! compgen -G "$RUNNER_TEMP/weirkey-gate-venv-*"
 
   gate-action:
     runs-on: ubuntu-latest

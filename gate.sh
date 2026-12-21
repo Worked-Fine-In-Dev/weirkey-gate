@@ -5,6 +5,15 @@ set -euo pipefail
 
 echo "::add-mask::$WEIRKEY_TOKEN"
 
+# The CLI sends the token with every call and trusts the answer, so only https://, or http:// to
+# this machine. Checked before anything is installed or contacted.
+api_url=${WEIRKEY_API_URL,,}
+if [[ ! "$api_url" =~ ^https://[^[:space:]]+$ &&
+  ! "$api_url" =~ ^http://(localhost|127\.0\.0\.1|\[::1\])(:[0-9]*)?([/?#][^[:space:]]*)?$ ]]; then
+  echo "::error::api-url must be https://, or http:// to localhost, 127.0.0.1 or [::1]"
+  exit 1
+fi
+
 trim() {
   local s="$1"
   s="${s#"${s%%[![:space:]]*}"}"

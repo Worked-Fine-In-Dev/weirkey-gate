@@ -30,7 +30,7 @@ refuses to run without them.
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `api-url` | yes | | Weirkey API URL |
+| `api-url` | yes | | Weirkey API URL: `https://`, or `http://` to localhost, 127.0.0.1 or [::1] |
 | `token` | yes | | Weirkey API token for this pipeline, from a secret |
 | `request` | yes | | What the pipeline is about to do, in plain language |
 | `system` | unless `execute` | | Target system id |
@@ -54,6 +54,9 @@ to Worked Fine In Dev, and there is no telemetry.
 
 ## Security
 
+- The step refuses any `api-url` other than `https://`, or `http://` to localhost, 127.0.0.1 or
+  [::1], before installing or contacting anything, so the token and the decision never cross a
+  network unencrypted.
 - The token is masked, and inputs reach the script as environment variables, never interpolated
   into shell code.
 - Use a token for a dedicated pipeline actor. Weirkey never lets a requester approve its own
