@@ -51,9 +51,12 @@ args+=(-- "$INPUT_REQUEST")
 # whatever uv config or index the job's checkout or environment sets.
 unset UV_CONFIG_FILE UV_NO_INDEX UV_OFFLINE UV_INDEX UV_INDEX_URL UV_DEFAULT_INDEX \
   UV_EXTRA_INDEX_URL UV_FIND_LINKS
+# The uv setup-uv installed, by absolute path, not whichever `uv` comes first on PATH. On Windows
+# it is C:\...\uv.exe, which Bash would look up on PATH as a name: it runs only paths with a "/".
+uv="${WEIRKEY_UV//\\//}"
 venv="$RUNNER_TEMP/weirkey-gate-venv-$$"
-uv venv --quiet --no-config --python '>=3.12' "$venv"
-uv pip install --quiet --no-config --default-index https://pypi.org/simple \
+"$uv" venv --quiet --no-config --python '>=3.12' "$venv"
+"$uv" pip install --quiet --no-config --default-index https://pypi.org/simple \
   --python "$venv" --require-hashes --no-deps --no-build -r "$GITHUB_ACTION_PATH/requirements.txt"
 py="$venv/bin/python"
 [[ -x "$py" ]] || py="$venv/Scripts/python.exe"

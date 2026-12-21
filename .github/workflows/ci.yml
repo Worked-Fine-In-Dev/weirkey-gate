@@ -45,6 +45,42 @@ jobs:
           [[ $OUTCOME == failure/ ]]
           ! compgen -G "$RUNNER_TEMP/weirkey-gate-venv-*"
 
+  workspace-python-not-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A caller's checkout with a .venv whose python leaves a marker. The action itself sits
+      # outside the checkout, as it does for `uses: Worked-Fine-In-Dev/weirkey-gate@...`, because
+      # uv also looks for a .venv in parent directories.
+      - name: Caller checkout with a planted .venv
+        run: |
+          mkdir "$RUNNER_TEMP/gate"
+          cp action.yml gate.sh requirements.txt "$RUNNER_TEMP/gate/"
+          ln -s "$RUNNER_TEMP/gate" gate
+          mkdir -p .venv/bin
+          printf 'home = /usr/bin\nversion_info = 3.12.0\n' >.venv/pyvenv.cfg
+          printf '#!/bin/sh\ntouch "$RUNNER_TEMP/workspace-python-ran"\nexec python3 "$@"\n' >.venv/bin/python
+          chmod +x .venv/bin/python
+      - name: Gate
+        id: gate
+        continue-on-error: true
+        uses: ./gate
+        with:
+          api-url: http://weirkey.invalid
+          token: not-a-real-token
+          request: Restart the web pods in staging
+          system: staging
+          action: kubernetes.rollout_restart
+          resources: deployment/web
+      - name: The checkout's python never ran
+        run: |
+          if [[ -e "$RUNNER_TEMP/workspace-python-ran" ]]; then
+            echo "::error::the action ran .venv/bin/python from the caller's checkout"
+            exit 1
+          fi
+
   gate-action:
     runs-on: ubuntu-latest
     env:
