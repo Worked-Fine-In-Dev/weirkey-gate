@@ -222,7 +222,7 @@ typing-inspection==0.4.5 \
     --hash=sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7 \
     --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
     # via pydantic
-weirkey==0.3.0 \
-    --hash=sha256:45d964dbc9d0e8310e4be6762ab5e930cf92ca2aaa5417160aa8ef67a4ff8f54 \
-    --hash=sha256:538153e997afb0993227cacd4f547e9188ec22c4878bd9bb5ad32cc742ba6731
+weirkey==0.4.0 \
+    --hash=sha256:0182e2e7dff3bbf04c7698ff404251fbb92b2ce0ec4c818903355b3583e92e9e \
+    --hash=sha256:a14c9472f4cf56c55ad92b602a913debe7581b7835ae06b82770a85933474905
     # via -r requirements.in
