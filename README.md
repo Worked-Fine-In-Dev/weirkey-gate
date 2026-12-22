@@ -7,7 +7,7 @@ seconds, or the job is cancelled, the request is cancelled too, so a late approv
 access to a pipeline that has stopped.
 
 ```yaml
-- uses: Worked-Fine-In-Dev/weirkey-gate@v1   # pin a commit SHA in production
+- uses: Worked-Fine-In-Dev/weirkey-gate@v2   # pin a commit SHA in production
   with:
     api-url: https://weirkey.example.com
     token: ${{ secrets.WEIRKEY_TOKEN }}
