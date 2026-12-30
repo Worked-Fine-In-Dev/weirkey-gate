@@ -44,7 +44,8 @@ refuses to run without them.
 
 Outputs are `request-id` and `status` (`approved`, `denied`, `cancelled`, `completed`, ...), and
 the decision goes in the job summary. Logs show the request id, status, scope and policy
-reasons, never approver comments.
+reasons, never approver comments, with workflow commands paused so caller text in them is not
+acted on.
 
 ## Data
 
