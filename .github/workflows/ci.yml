@@ -18,6 +18,7 @@ jobs:
       - run: shellcheck gate.sh tests/*.sh
       - run: tests/uv-pin.sh
       - run: tests/api-url.sh
+      - run: tests/workflow-commands.sh
 
   plain-http-refused:
     runs-on: ubuntu-latest
