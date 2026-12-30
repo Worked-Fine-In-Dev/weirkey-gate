@@ -56,7 +56,8 @@ to Worked Fine In Dev, and there is no telemetry.
 
 - The step refuses any `api-url` other than `https://`, or `http://` to localhost, 127.0.0.1 or
   [::1], before installing or contacting anything, so the token and the decision never cross a
-  network unencrypted.
+  network unencrypted. For `http://` the CLI also ignores any proxy set in the job's environment
+  (`HTTP_PROXY`, `ALL_PROXY` and the like), which would otherwise receive them in clear text.
 - The token is masked, and inputs reach the script as environment variables, never interpolated
   into shell code.
 - Use a token for a dedicated pipeline actor. Weirkey never lets a requester approve its own
