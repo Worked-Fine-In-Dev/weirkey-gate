@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The request's scope (resources, params, request text) is caller text, and gate.sh prints it to
 # the log. The runner must not act on workflow commands in it, so everything the CLI and jq print
-# sits between `::stop-commands::<token>` and `::<token>::`, with a fresh random token each run,
-# after the token is masked. The CLI is a stub that prints such commands on stdout and stderr.
+# sits between `::stop-commands::<token>` and `::<token>::` on stdout, with a fresh random token
+# each run, after the token is masked. The CLI is a stub that prints such commands on stdout and stderr.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -34,7 +34,7 @@ run() {
     INPUT_RESOURCES='deployment/web ##[stop-commands]x ::warning::x' INPUT_PARAMS='k=::warning::x' \
     INPUT_DURATION=60 INPUT_JUSTIFICATION='' INPUT_TIMEOUT=1 INPUT_EXECUTE=false RUNNER_TEMP="$tmp" \
     GITHUB_ACTION_PATH="$root" GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null \
-    "$root/gate.sh" >"$tmp/out" 2>&1 || true
+    "$root/gate.sh" >"$tmp/out" 2>"$tmp/err" || true
 }
 
 failed=0
@@ -58,6 +58,12 @@ check() {
   if [[ "$state" != resumed ]]; then
     echo "$mode: no ::stop-commands::<32 hex>, then ::<token>:: (ended $state)" >&2
     cat "$tmp/out" >&2
+    failed=1
+  fi
+  # The runner reads stderr apart from stdout and can reorder it around the stop and resume.
+  if [[ -s "$tmp/err" ]]; then
+    echo "$mode: gate.sh wrote to stderr, outside the stdout stop-commands window:" >&2
+    cat "$tmp/err" >&2
     failed=1
   fi
   if ! grep -q '##\[stop-commands\]x' "$tmp/out"; then

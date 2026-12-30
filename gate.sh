@@ -65,6 +65,8 @@ out="$RUNNER_TEMP/weirkey-gate-$$.json"
 # The CLI's messages and the scope printed below hold caller text, so the runner must not act on
 # workflow commands in them (e.g. a `##[stop-commands]` that hides later masking). Pause commands
 # under a fresh random token, which the caller cannot know in advance, until this script exits.
+# The runner reads stderr and stdout separately and can reorder them, so stderr joins stdout here.
+exec 2>&1
 resume=$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')
 [[ "$resume" =~ ^[0-9a-f]{32}$ ]] || { echo "::error::could not read /dev/urandom"; exit 1; }
 echo "::stop-commands::$resume"
